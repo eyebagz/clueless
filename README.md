@@ -12,7 +12,9 @@ Star a garment to pin it. Edit to update tags and photos. Add a scent family to 
 ## Studio
 Open Studio anytime. After five items the closet also shows direct shortcuts. Choose individual pieces or generate a look. Lock pieces before regenerating. Full layers can combine a T-shirt, a jumper or hoodie and a jacket when available. Give jumpers and hoodies the appropriate subcategory. Manually add extra accessories as needed.
 
-The generator samples combinations using your tags and clothing keywords. Match scores estimate colour harmony (40%), occasion (35%) and style (25%). Scent suggestions use the selected season and occasion. Avoid recent outfits penalises recent generated, saved and worn combinations. It can repeat when options are limited. Use Mark worn today on saved looks to count wear once per outfit per day. Forgotten mode favours low counts.
+Auto layers uses a single top in summer, full layers in winter and a top plus jacket in spring and autumn. Set a season on individual items or let Auto use names, notes and subcategories. Changing a filter refreshes a generated look. For edited or saved canvases press Generate outfit. Locks take priority.
+
+The generator samples combinations using your tags and clothing keywords. Match scores estimate colour harmony (40%), occasion (35%) and style (25%). Scent suggestions use the selected season and occasion. The generator prioritises changes to tops, trousers, shoes and layers. Avoid recent outfits also rotates frequently suggested pieces and remembers clothing combinations even when accessories or cologne change. It can repeat when options are limited. Use Mark worn today on saved looks to count wear once per outfit per day. Forgotten mode favours low counts.
 
 Drag pieces on the canvas. Select a name beneath it to reach a covered layer. Use the sliders, layer buttons, Snap, Auto arrange and backdrop swatch. Undo and redo cover canvas changes. Save drafts before leaving or refreshing. Open them in Saved outfits to resume. Save outfit completes a draft. Regenerating an existing finished outfit starts a new look.
 
