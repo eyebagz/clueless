@@ -1,6 +1,6 @@
 function studio(state,save,refresh,notify,nav,uid,cats,esc){
   const $=id=>document.getElementById(id),board=$('board'),cache=new Map();
-  let doc,selected,editing,past=[],future=[],drag;
+  let generated=false,doc,selected,editing,past=[],future=[],drag;
   const item=id=>state.items.find(i=>i.id===id);
   const chosen=()=>doc.pieces.find(t=>t.id===selected);
   const items=()=>doc.pieces.map(t=>item(t.id)).filter(Boolean);
@@ -57,7 +57,7 @@ function studio(state,save,refresh,notify,nav,uid,cats,esc){
     e.preventDefault();checkpoint();const k=['ArrowLeft','ArrowRight'].includes(e.key)?'x':'y';
     t[k]=Math.max(0,Math.min(1,t[k]+(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1)*(e.shiftKey?.05:.01)));paint();
   };
-  function checkpoint(){past.push(structuredClone(doc));if(past.length>60)past.shift();future=[];}
+  function checkpoint(){generated=false;past.push(structuredClone(doc));if(past.length>60)past.shift();future=[];}
   function rack(){
     const list=state.items.filter(i=>$('rackCat').value==='All'||$('rackCat').value===i.category);
     $('rack').innerHTML=list.map(i=>'<button data-add="'+i.id+'" '+(doc.pieces.some(t=>t.id===i.id)?'disabled':'')+'><img loading="lazy" alt="" src="'+esc(i.image)+'">'+esc(i.name)+'</button>').join('')||'No items in this category.';
@@ -75,7 +75,7 @@ function studio(state,save,refresh,notify,nav,uid,cats,esc){
     for(const k of ['png','share','saveLook','arrange','draft'])$(k).disabled=!t;
     rack();draw(board,doc,true);auto();
   }
-  function open(o){
+  function open(o){generated=false;
     doc={pieces:[],bg:'#edece4'};editing=o?.id;selected=null;past=[];future=[];
     if(o)doc=structuredClone(o.layout||{pieces:arrange(o.itemIds.filter(item)),bg:doc.bg});
     if(o?.prefs){const p=o.prefs;$('occasion').value=p.event;$('stylePref').value=p.style;$('season').value=p.season;$('layers').value=p.layers;$('forgot').checked=p.forgot;$('avoid').checked=p.avoid;}
@@ -90,21 +90,25 @@ function studio(state,save,refresh,notify,nav,uid,cats,esc){
     const old=signature(items().map(i=>i.id)),p=pref();
     const list=suggest(state,p,doc.pieces.filter(t=>t.lock).map(t=>item(t.id)),old);
     const ids=list.map(i=>i.id),sig=signature(ids);
-    checkpoint();doc.pieces=arrange(ids);
+    checkpoint();doc.pieces=arrange(ids);generated=true;
     const scent=list.find(i=>i.category==='Cologne');
-    $('reason').textContent=(sig===old?'No alternative with these locks and layers. ':p.avoid&&state.history.includes(sig)?'Reusing a recent combination. ':'')+(scent?'Cologne for '+p.season.toLowerCase()+' · '+scent.name+' ('+(scent.scent||'Any')+')':'');
+    const fallback=list.filter(i=>seasonal(i,p.season)<0).map(i=>i.name);
+    $('reason').textContent=p.season+' · '+layerMode(p)+'. '+(fallback.length?'Outside season (locked or no alternative): '+fallback.join(', ')+'. ':'')+(sig===old?'No other match. Try different filters or unlock a piece. ':p.avoid&&state.history.includes(sig)?'Reusing a recent combination. ':'')+(scent?'Cologne for '+p.season.toLowerCase()+' · '+scent.name+' ('+(scent.scent||'Any')+')':'');
     state.history=[sig,...state.history.filter(x=>x!==sig)].slice(0,10);save();paint();
   }
   $('roll').onclick=roll;$('rackCat').onchange=rack;
-  for(const id of ['occasion','stylePref','season','layers'])$(id).onchange=()=>{$('reason').textContent='Generate to apply your preferences.';paint();};
+  for(const id of ['occasion','stylePref','season','layers','avoid','forgot'])$(id).onchange=()=>{
+    if(generated&&!editing){roll();return;}
+    $('reason').textContent='Press Generate outfit to apply these filters.';paint();
+  };
   $('rack').onclick=e=>{const id=e.target.closest('button')?.dataset.add;if(!id)return;checkpoint();selected=id;doc.pieces.push({id,x:.5,y:.5,size:.43,angle:0,lock:false});paint();};
-  $('parts').onclick=e=>{const d=e.target.dataset;if(d.select)selected=d.select;else if(d.lock){checkpoint();const t=doc.pieces.find(q=>q.id===d.lock);t.lock=!t.lock;}paint();};
+  $('parts').onclick=e=>{const d=e.target.dataset;if(d.select)selected=d.select;else if(d.lock){const live=generated;checkpoint();generated=live;const t=doc.pieces.find(q=>q.id===d.lock);t.lock=!t.lock;}paint();};
   $('arrange').onclick=()=>{checkpoint();doc.pieces=arrange(items().map(i=>i.id));paint();};
   for(const [k,step] of [['back',-1],['front',1],['drop',0]])$(k).onclick=()=>{
     const n=doc.pieces.indexOf(chosen());if(n<0)return;checkpoint();
     const [t]=doc.pieces.splice(n,1);if(step)doc.pieces.splice(Math.max(0,n+step),0,t);paint();
   };
-  for(const [k,a,b] of [['undo',()=>past,()=>future],['redo',()=>future,()=>past]])$(k).onclick=()=>{if(!a().length)return;b().push(doc);doc=a().pop();paint();};
+  for(const [k,a,b] of [['undo',()=>past,()=>future],['redo',()=>future,()=>past]])$(k).onclick=()=>{if(!a().length)return;generated=false;b().push(doc);doc=a().pop();paint();};
   for(const k of ['scale','angle','ground']){
     let before;
     $(k).oninput=()=>{if(!before){checkpoint();before=true;}

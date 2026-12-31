@@ -143,7 +143,7 @@ function cluelessUploader(form,items){
       progress.max=queue.length||1;progress.value=index+1;progress.hidden=queue.length<2;
       if(edit){
         $('itemCategory').value=edit.category;$('itemCategory').dispatchEvent(new Event('change'));
-        for(const [k,v] of Object.entries({itemSubcategory:edit.subcategory,itemBrand:edit.brand,itemNotes:edit.notes,eventTag:edit.eventTag,styleTag:edit.styleTag,scent:edit.scent}))if(v)$(k).value=v;
+        for(const [k,v] of Object.entries({itemSubcategory:edit.subcategory,itemBrand:edit.brand,itemNotes:edit.notes,seasonTag:edit.seasonTag,eventTag:edit.eventTag,styleTag:edit.styleTag,scent:edit.scent}))if(v)$(k).value=v;
         if(edit.colour){colour.value=edit.colour;colour.oninput(false);}
       }
     }catch{if(ticket===token){progress.hidden=true;status('Cannot read this image. Skip or choose another photo.');}}

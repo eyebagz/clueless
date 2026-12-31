@@ -103,9 +103,9 @@
                 <label>Occasion<select id="occasion"></select></label>
                 <label>Style<select id="stylePref"></select></label>
                 <label>Season<select id="season"><option>Winter</option><option>Spring</option><option>Summer</option><option>Autumn</option></select></label>
-                <label>Layers<select id="layers"><option>Full layers</option><option>Top + jacket</option><option>Single top</option></select></label>
+                <label>Layers<select id="layers"><option value="Auto">Auto · by season</option><option>Full layers</option><option>Top + jacket</option><option>Single top</option></select></label>
               </div>
-              <label><input type="checkbox" id="avoid" checked> Avoid recent outfits</label>
+              <label><input type="checkbox" id="avoid" checked> Avoid recent clothing combinations</label>
               <label><input type="checkbox" id="forgot"> Prefer rarely worn pieces</label>
               <button class="primary-button" id="roll">Generate outfit</button>
               <p id="reason" role="status"></p>
@@ -211,7 +211,7 @@
         <label id="subcategoryWrap" class="full-width" hidden>SUBCATEGORY<select id="itemSubcategory"><option value="">SELECT SUBCATEGORY</option></select></label>
         <label>COLOUR <span id="swatch"></span><input id="itemColour" maxlength="60" placeholder="e.g. Black"></label>
         <label>BRAND<input id="itemBrand" maxlength="80" placeholder="Optional"></label>
-        <label>OCCASION<select id="eventTag"></select></label><label>STYLE<select id="styleTag"></select></label><label id="scentWrap" hidden>SCENT<select id="scent"><option>Any</option><option>Fresh</option><option>Citrus</option><option>Woody</option><option>Spicy</option><option>Sweet</option></select></label><label class="full-width">NOTES<textarea maxlength="3000" id="itemNotes" rows="2" placeholder="Fit, material, details…"></textarea></label>
+        <label>OCCASION<select id="eventTag"></select></label><label>STYLE<select id="styleTag"></select></label><label>SEASON<select id="seasonTag"><option>Auto</option><option>All seasons</option><option>Spring</option><option>Summer</option><option>Autumn</option><option>Winter</option></select></label><label id="scentWrap" hidden>SCENT<select id="scent"><option>Any</option><option>Fresh</option><option>Citrus</option><option>Woody</option><option>Spicy</option><option>Sweet</option></select></label><label class="full-width">NOTES<textarea maxlength="3000" id="itemNotes" rows="2" placeholder="Fit, material, details…"></textarea></label>
       </div>
       <div class="dialog-actions"><button type="button" class="text-button" data-close="itemDialog">CANCEL</button><button class="primary-button" type="submit">Save item</button></div>
     </form>

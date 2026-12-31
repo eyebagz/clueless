@@ -30,6 +30,25 @@ function grade(items,p){
   const style=avg(clothes.map(i=>affinity(i,'styleTag',p.style,styles)));
   return {score:Math.round(40*colour+35*event+25*style),colour,event,style};
 }
+// A manual season overrides text clues. Unknown items stay usable year-round.
+function seasonal(i,season){
+  if(i.seasonTag==='All seasons')return 1;
+  if(i.seasonTag&&i.seasonTag!=='Auto')return i.seasonTag===season?3:-3;
+  const text=[i.name,i.notes,i.subcategory].join(' ').toLowerCase();
+  const named=text.match(/\b(spring|summer|autumn|winter|fall)\b/g);
+  if(named)return named.map(x=>x==='fall'?'autumn':x).includes(season.toLowerCase())?2:-2;
+  const warm=/puffer|thermal|fleece|parka|wool|beanie|scarf|scarves|gloves|insulated|heavyweight|snow|duvet|down jacket/.test(text);
+  const light=/shorts|linen|tank|vest top|sandal|flip.flop|swim|sunglasses|slides|sleeveless/.test(text);
+  const mid=/hood|sweater|jumper|knit|boots|joggers|leather jacket/.test(text);
+  const breezy=/t.?shirt|tee\b|lightweight|short.sleeve|polo|breathable/.test(text);
+  if(season==='Summer')return warm||mid?-2:light||breezy?2:0;
+  if(season==='Winter')return warm||mid?2:light?-2:0;
+  if(season==='Spring')return warm?-1:/rain|windbreaker|denim|lightweight|trench|cardigan/.test(text)?2:0;
+  return light?-1:mid||/trench|denim|flannel|rain|chino/.test(text)?2:0;
+}
+function layerMode(p){
+  return p.layers==='Auto'?({Summer:'Single top',Winter:'Full layers',Spring:'Top + jacket',Autumn:'Top + jacket'}[p.season]):p.layers;
+}
 function suggest(state,p,locked,current){
   const recent=new Set([...state.history,...state.outfits.filter(o=>!o.draft).sort((a,b)=>b.createdAt-a.createdAt).slice(0,8).map(o=>signature(o.itemIds))]);
   const groups=new Map();
@@ -38,19 +57,72 @@ function suggest(state,p,locked,current){
     const key=slot(i);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(i);
   }
   if(!groups.has('Tops')&&groups.has('Middle')){groups.set('Tops',groups.get('Middle'));groups.delete('Middle');}
+  // Compare visible clothes separately so a new scent cannot disguise a repeat.
+  const main=i=>!['Accessories','Cologne'].includes(i.category);
+  const byId=new Map(state.items.map(i=>[i.id,i]));
+  const core=items=>signature(items.filter(main).map(i=>i.id));
+  const previous=current.split('|').map(id=>byId.get(id)).filter(Boolean);
+  const last=new Set(previous.map(i=>i.id)),lastCore=core(previous);
+  const recentCores=new Set(),frequency=new Map();
+  if(p.avoid)for(const [n,sig] of [...recent].entries()){
+    const list=sig.split('|').map(id=>byId.get(id)).filter(Boolean);
+    recentCores.add(core(list));
+    for(const i of list)frequency.set(i.id,(frequency.get(i.id)||0)+1/(1+n*.4));
+  }
+  const pools=[];
+  for(const [key,pool] of groups){
+    if(locked.some(i=>pool.includes(i)))continue;
+    const layers=layerMode(p);
+    if(key==='Middle'&&layers!=='Full layers'||key==='Jackets'&&layers==='Single top')continue;
+    // Filter before comparing freshness, so a new look cannot outrank a filter.
+    const ranked=pool.map(i=>{
+      const season=seasonal(i,p.season);
+      if(key==='Cologne')return {i,season,fit:scentFit(i,p)};
+      const explicit=Number(p.event!=='Any'&&i.eventTag===p.event)+Number(p.style!=='Any'&&i.styleTag===p.style);
+      const fit=affinity(i,'eventTag',p.event,occasions)+affinity(i,'styleTag',p.style,styles)+explicit*.75;
+      return {i,season,fit};
+    });
+    const suitable=ranked.filter(x=>x.season>=0);
+    if(!suitable.length&&['Middle','Jackets','Accessories','Cologne'].includes(key))continue;
+    const options=suitable.length?suitable:ranked;
+    const score=x=>x.fit+0.22*x.season;
+    const max=options.reduce((v,x)=>Math.max(v,score(x)), -Infinity);
+    const choices=options.filter(x=>score(x)>=max-.25).map(x=>x.i);
+    pools.push({choices,other:choices.filter(i=>!last.has(i.id)),major:main(pool[0])});
+  }
+  pools.sort((a,b)=>Number(b.major)-Number(a.major));
+  const count=onlyMain=>pools.reduce((n,g)=>onlyMain&&!g.major?n:n*g.choices.length,1);
+  const total=count(false),cores=count(true),limit=384;
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
   let best,rank=-Infinity;
-  for(let k=0;k<240;k++){
+  // Exhaust small closets. For larger ones cover core combinations first,
+  // including draws that change every available unlocked slot.
+  for(let k=0;k<Math.min(total,limit);k++){
+    let index=k;
     const outfit=[...locked];
-    for(const [key,pool] of groups){
-      if(outfit.some(i=>slot(i)===key||pool.includes(i)))continue;
-      if(key==='Middle'&&p.layers!=='Full layers'||key==='Jackets'&&p.layers==='Single top')continue;
-      outfit.push(pool[Math.floor(Math.random()*pool.length)]);
+    let change=0,variety=0;
+    for(const g of pools){
+      let i;
+      if(total<=limit||(g.major&&cores<=limit)){
+        i=g.choices[index%g.choices.length];index=Math.floor(index/g.choices.length);
+      }else i=pick(k%2===0&&g.other.length?g.other:g.choices);
+      outfit.push(i);
+      if(g.major&&!last.has(i.id)){
+        change++;
+        const old=previous.find(j=>slot(j)===slot(i));
+        if(old&&old.colour!==i.colour)variety+=4;
+        if(old&&old.subcategory!==i.subcategory)variety+=3;
+      }
+      if(p.avoid)variety-=(frequency.get(i.id)||0)*(g.major?8:3);
+      if(p.forgot)variety+=24/(1+(i.wears||0));
     }
-    const sig=signature(outfit.map(i=>i.id));
+    const sig=signature(outfit.map(i=>i.id)),key=core(outfit);
     const scent=outfit.find(i=>i.category==='Cologne');
-    const r=grade(outfit,p).score+Math.random()*6+(scent?18*scentFit(scent,p):0)
-      +(p.forgot?outfit.reduce((n,i)=>n+24/(1+(i.wears||0)),0):0)
-      -(p.avoid&&recent.has(sig)?500:0)-(sig===current?1000:0);
+    const r=grade(outfit,p).score+Math.random()*9+(scent?18*scentFit(scent,p):0)
+      +variety+Math.min(2,change)*26+change*3
+      -(p.avoid&&recentCores.has(key)?240:0)
+      -(p.avoid&&recent.has(sig)?100:0)
+      -(lastCore===key?600:0)-(sig===current?1000:0);
     if(r>rank){rank=r;best=outfit;}
   }
   return best;

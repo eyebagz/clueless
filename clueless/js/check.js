@@ -10,7 +10,7 @@ function checkArchive(s){
     ok(Array.isArray(list)&&list.length<=3000);
     for(const v of list){
       ok(v&&isId(v.id)&&!ids.has(v.id)&&string(v.name,100)&&Number.isFinite(v.createdAt));ids.add(v.id);
-      for(const k of ['notes','colour','brand','subcategory','styleTag','eventTag','scent','price','type','lastWorn'])ok(v[k]==null||string(v[k]));
+      for(const k of ['notes','colour','brand','subcategory','styleTag','eventTag','seasonTag','scent','price','type','lastWorn'])ok(v[k]==null||string(v[k]));
       if(list===s.items){
         ok(['Tops','Jackets','Trousers','Shoes','Accessories','Cologne'].includes(v.category)&&image(v.image));
         if(v.hash)ok(image(v.hash));

@@ -162,7 +162,7 @@
     if(upload.duplicate&&!await ask('This photo matches '+upload.duplicate.name+'. Save another copy?'))return;
     const old=upload.edit,entry={...(old||{id:id(),createdAt:Date.now()}),updatedAt:Date.now(),image:upload.image(),hash:upload.hash};
     for(const key of ['Name','Category','Subcategory','Colour','Brand','Notes'])entry[key.toLowerCase()]=$('#item'+key).value.trim();
-    for(const key of ['eventTag','styleTag','scent'])entry[key]=$('#'+key).value;
+    for(const key of ['eventTag','styleTag','seasonTag','scent'])entry[key]=$('#'+key).value;
     const n=old?state.items.indexOf(old):state.items.length;
     state.items[n]=entry;const submit=$("#itemForm [type=submit]");submit.disabled=true;
     if(!await persist()){if(old)state.items[n]=old;else state.items.pop();submit.disabled=false;return;}
