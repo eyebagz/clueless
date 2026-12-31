@@ -2,6 +2,14 @@
 
 Use the **clueless** directory as the public site. The sibling server folder, documentation, backups, build script and environment settings must stay outside the public directory. No build is required to run the included version.
 
+## Transfer by PIN
+
+Open Settings & backups on both devices. Transfer includes saved clothes, photos, favourites, outfits and drafts. Save in-progress canvas work first. Wishlist, preferences and pairing credentials stay on their original device.
+
+- On the private server described below, pair the sending device first. Create PIN temporarily sends a snapshot of the current closet to that server. Enter the eight digits on the other device using the same private site. No pairing is needed for receiving. The code expires after ten minutes, five incorrect guesses, cancellation, replacement, server restart or one successful retrieval. Previewing consumes the PIN. The transfer limit is 64 MiB. This is a copy, not ongoing pairing.
+- On Live Server or static hosting, use Save locked file on HTTPS or localhost. Move the .clueless file to the destination and communicate the twelve digits separately. Open locked file, choose the file and enter its PIN. This encrypted file is reusable and limited to 100 MiB. The PIN cannot be recovered. Keep ordinary backups separately.
+- Add to closet preserves existing entries with matching IDs. Replace closet replaces all clothes and saved looks after confirmation. Paired devices sync imported changes. Export a backup before replacing. To include wishlist records use Export backup and Import backup instead.
+
 ## Local and static use
 
 Open the top-level index.html with VS Code Live Server. It forwards to clueless/ automatically. For local development only, keep private server files and secrets outside any served folder. The first visit shows a privacy dialog. Use Settings to change your choices. Keep your previous site address, port and browser to retain existing items. Before changing an installation, export a backup. Moving to a different web origin requires an export and import. Backups are plain JSON containing personal data.

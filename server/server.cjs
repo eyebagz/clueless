@@ -1,7 +1,7 @@
 // Single-owner server. Bind on loopback behind a TLS reverse proxy.
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const {DatabaseSync}=require('node:sqlite');
-const {randomBytes,timingSafeEqual,createHash}=require('node:crypto');
+const {randomInt,randomBytes,timingSafeEqual,createHash}=require('node:crypto');
 const check=require('../clueless/js/check.js');
 const {PAIR_KEY,ORIGIN,PORT=8787,DATA_DIR}=process.env;
 const root=path.resolve(__dirname,'../clueless');
@@ -25,6 +25,10 @@ function validImage(src){
  if(src.startsWith('data:image/png;'))return bytes.subarray(0,8).toString('hex')==='89504e470d0a1a0a'&&bytes.length>32;
  return bytes.subarray(0,3).toString('hex')==='ffd8ff';
 }
+// One temporary snapshot per single-owner server. No PIN or photo is written to disk.
+let transfer=null;
+const guesses=[],issued=[];
+setInterval(()=>{if(transfer&&transfer.until<=Date.now())transfer=null;},5000).unref();
 const server=http.createServer(async(req,res)=>{
  const url=new URL(req.url,ORIGIN),route=url.pathname,m=req.method;
  for(const [k,v] of Object.entries(headers))res.setHeader(k,v);
@@ -60,8 +64,40 @@ const server=http.createServer(async(req,res)=>{
  const readCookie=name=>cookies.find(x=>x.startsWith(name+'='))?.split('=')[1];
  const token=readCookie(cookie)||readCookie(local?'wardrobe':'__Host-wardrobe')||'';
  const authorised=()=>db.prepare('SELECT 1 FROM sessions WHERE token=? AND expires>?').get(hash(token),Date.now());
+ if(route==='/api/transfer/receive'&&m==='POST'){
+   if(!allow(guesses,12))return reply(429);
+   const {pin}=await body(128);
+   if(!transfer||Date.now()>=transfer.until)return reply(410);
+   if(typeof pin!=='string'||!/^\d{8}$/.test(pin)||!timingSafeEqual(hash(pin),transfer.digest)){
+     if(--transfer.tries<=0)transfer=null;
+     return reply(403);
+   }
+   const data=transfer.data;
+   transfer=null;
+   return reply(200,{data});
+ }
  if(!authorised())return reply(401);
+ if(route==='/api/transfer'&&m==='POST'){
+   if(!allow(issued,6))return reply(429);
+   const {items,outfits}=await body(64*1024*1024);
+   if(!authorised())return reply(401);
+   const data=check({items,outfits,history:[],wishlist:[]});
+   if(!items.length&&!outfits.length||items.some(i=>!validImage(i.image)))return reply(422);
+   const pin=String(randomInt(100000000)).padStart(8,'0');
+   const id=randomBytes(16).toString('hex');
+   transfer={id,digest:hash(pin),until:Date.now()+600000,tries:5,data,owner:hash(token)};
+   return reply(200,{id,pin,seconds:600});
+ }
+ if(route==='/api/transfer'&&m==='DELETE'){
+   const {id}=await body(128);
+   if(transfer?.id===id)transfer=null;
+   return reply(200);
+ }
+ if(route==='/api/transfer'&&m==='GET'){
+   return reply(200,{id:transfer&&transfer.until>Date.now()?transfer.id:null});
+ }
  if(route==='/api/disconnect'&&m==='POST'){
+   if(transfer&&timingSafeEqual(transfer.owner,hash(token)))transfer=null;
    db.prepare('DELETE FROM sessions WHERE token=?').run(hash(token));res.setHeader('Set-Cookie',cookie+'='+flags+'; Max-Age=0');return reply(200);
  }
  if(route==='/api/status'&&m==='GET')return reply(200,{version:current()});
@@ -70,7 +106,7 @@ const server=http.createServer(async(req,res)=>{
    const row=db.prepare('SELECT * FROM saves ORDER BY version DESC LIMIT 1').get();
    return reply(200,{version:row?.version||0,data:row?JSON.parse(row.data):null});
  }
- if(m==='DELETE'){db.exec('BEGIN;DELETE FROM saves;DELETE FROM sessions;COMMIT;VACUUM;');return reply(200);}
+ if(m==='DELETE'){transfer=null;db.exec('BEGIN;DELETE FROM saves;DELETE FROM sessions;COMMIT;VACUUM;');return reply(200);}
  if(m!=='PUT')return reply(405);
  if(!allow(writes,30))return reply(429);
  const {version,data}=await body(64*1024*1024);

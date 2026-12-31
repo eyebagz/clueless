@@ -147,6 +147,27 @@
     <footer class="footer"><span id="storageStatus"></span><nav aria-label="Information"><a href="about.html">Help</a><a href="privacy.html">Privacy</a><a href="cookies.html">Storage</a><a href="terms.html">Terms</a><a href="accessibility.html">Accessibility</a><a href="contact.html">Feedback</a></nav><span>© CLUELESS</span></footer>
     <dialog class="dialog" id="settings" aria-labelledby="settingsTitle"><div class="dialog-card">
     <div class="dialog-head"><h2 id="settingsTitle">Settings</h2><button class="close-button" aria-label="Close" data-close="settings">×</button></div>
+    <details id="transferPanel" open><summary>Transfer by PIN</summary>
+    <p id="transferIntro"></p>
+    <div id="transferActions"><button id="sendPin">Create PIN</button><button id="usePin">Enter PIN</button></div>
+    <div id="pinCard" hidden>
+      <output id="pinCode" aria-label="Transfer PIN"></output>
+      <p id="expiry"></p>
+      <button id="cancelPin">Cancel transfer</button>
+    </div>
+    <form id="receiveForm" hidden>
+      <label id="pickBundle" class="backupPicker">Choose .clueless file<input type="file" id="bundle" accept=".clueless" aria-label="Choose transfer file"></label>
+      <label>Transfer PIN<input id="digits" type="text" autocomplete="off" inputmode="numeric" maxlength="16" required></label>
+      <button id="receivePin">Preview transfer</button>
+    </form>
+    <div id="review" hidden>
+      <p id="summaryPin"></p>
+      <button id="mergePin">Add to closet</button>
+      <button id="replacePin">Replace closet</button>
+      <button id="discardPin">Discard transfer</button>
+    </div>
+    <p id="pinNote" role="status"></p>
+    </details>
     <details open><summary>Preferences</summary>
     <label><input type="checkbox" id="offline"> Keep app files for offline use</label>
     <label><input type="checkbox" id="remember"> Remember my theme</label>
@@ -209,6 +230,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="js/host.js"></script><script src="js/launch.js"></script>
   <script src="js/cutout.js"></script>
-  <script src="js/generator.js"></script><script src="js/studio.js"></script><script src="js/check.js"></script><script src="js/storage.js"></script><script src="js/app.js"></script>
+  <script src="js/generator.js"></script><script src="js/studio.js"></script><script src="js/check.js"></script><script src="js/transfer.js"></script><script src="js/storage.js"></script><script src="js/app.js"></script>
 </body>
 </html>

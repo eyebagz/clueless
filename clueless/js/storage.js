@@ -78,6 +78,7 @@ function archiveStore(db,state){
   }
   function schedule(){if(paired&&!locked){clearTimeout(timer);timer=setTimeout(()=>sync(),1500);}}
   async function sync(choice){
+    if(Q('settings').open&&Q('transferPanel').open&&!Q('review').hidden)return;
     if(!paired||busy||!navigator.onLine||locked&&!choice)return;
     busy=true;
     try{
@@ -116,5 +117,16 @@ function archiveStore(db,state){
   Q('purge').onclick=async()=>{if(await ask('Permanently remove all server records and backups and revoke every session?'))try{await api('archive','DELETE');paired=false;localStorage.removeItem('clueless-sync');say('Server copies erased. Local data retained.');}catch{say('Removal failed. Pair and try again.');}};
   if(window.cluelessServer){Q('syncPanel').hidden=false;paired=localStorage.getItem('clueless-sync')==='yes';if(paired)sync();}
   addEventListener('online',schedule);setInterval(()=>{if(!document.hidden&&paired&&!locked)sync();},45000);
+  setupTransfer(state,api,async data=>{
+    if(busy||locked)throw Error('sync');
+    busy=true;
+    try{
+      const next={...state,...data,pending:true};
+      checkArchive(next);
+      if(!await save(next))throw Error('save');
+      localStorage.removeItem('clueless-autosave');
+      dirty=false;location.reload();
+    }finally{busy=false;}
+  });
   return save;
 }

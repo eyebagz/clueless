@@ -90,3 +90,13 @@ input[type=range]::-moz-range-thumb{width:16px;height:18px;border-radius:0;backg
 @media(max-width:410px){.decisions{grid-template-columns:1fr}.utility button#settingsBtn{font-size:12px!important}.toolbar select{font-size:13px}}
 @media(prefers-reduced-motion:reduce){body button:active,#settings .backupPicker:active{transform:none}}
 #privacyHeading:focus{outline:none!important}.windowBody{font-family:Arial,sans-serif}
+
+#transferActions{display:flex;gap:10px;flex-wrap:wrap}
+#transferActions button{flex:1}
+#transferPanel p{font-size:14px;line-height:1.5}
+#pinCard{padding:12px;text-align:center;border:2px dashed var(--ink);margin-top:14px;background:var(--paper-light)}
+#pinCode,#settings #digits{display:block;text-align:center;font:clamp(15px,4.6vw,25px)/1.5 var(--mono);letter-spacing:.04em}
+#settings #digits{width:100%;margin-top:6px}
+#settings #pickBundle input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;margin:0}
+#pinNote:empty{display:none}
+#pinNote{border-left:3px solid var(--ink);padding-left:10px;overflow-wrap:anywhere}
