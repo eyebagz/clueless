@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#9da483">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="favicon.svg"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+  <meta name="description" content="Organise your clothes, plan outfits and create collages in a personal digital closet.">
+  <meta property="og:title" content="CLUELESS"><meta property="og:type" content="website">
+  <meta property="og:description" content="A personal digital closet and outfit studio.">
+  <meta property="og:image" content="og-image.png"><meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="assets/fonts/clueless-pixel.ttf" as="font" type="font/ttf" crossorigin>
+  <title>CLUELESS — Personal archive</title>
+  <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/studio.css"><link rel="stylesheet" href="css/launch.css"></head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <noscript>Enable JavaScript to use CLUELESS. <a href="privacy.html">Privacy</a></noscript>
+  <div id="notice" role="alert" hidden><span></span> <button id="retry">Reload</button></div>
+  <div class="app-shell">
+    <header class="topbar">
+      <h1><a class="wordmark" href="#" aria-label="CLUELESS home">CLUELESS</a></h1>
+      <div class="topbar-right">
+        
+        <select aria-label="Colour theme" id="theme"><option>Classic LCD</option><option>Midnight</option><option>Arctic</option><option>Amber Terminal</option><option>Game Console</option><option>Paper</option></select><button class="icon-button" id="quickAddBtn" aria-keyshortcuts="Alt+N" aria-label="Add clothing item" title="Add item">+</button>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <div class="utility"><span id="net" role="status"></span><button id="settingsBtn">Settings &amp; backups</button></div>
+      <dialog id="consent" aria-labelledby="privacyHeading" aria-describedby="privacyText">
+        <div class="windowBar"><img src="favicon.svg" alt="" width="30" height="30">CLUELESS</div>
+        <div class="windowBody">
+          <h2 id="privacyHeading" tabindex="-1" autofocus>Privacy &amp; cookies</h2>
+          <p id="privacyText">Your closet is saved in this browser. A session cookie is used only if you pair a private server.</p>
+          <p>May we also save your theme and keep app files on this device for offline use?</p>
+          <div class="legalLinks"><a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a><a href="cookies.html" target="_blank" rel="noopener">Cookie policy</a></div>
+          <div class="decisions"><button id="allow">Accept all</button><button id="reject">Essential only</button></div>
+          <button id="manage" aria-expanded="false" aria-controls="choices">Customise</button>
+          <div id="choices" hidden>
+            <label><input type="checkbox" id="chooseTheme"> Remember my theme</label>
+            <label><input type="checkbox" id="chooseOffline"> Keep app files for offline use</label>
+            <button id="saveChoices">Save choices</button>
+          </div>
+        </div>
+      </dialog>
+      <dialog id="question" aria-labelledby="questionTitle" aria-describedby="questionText">
+        <div class="windowBar" id="questionTitle">Confirm action</div>
+        <div class="windowBody"><p id="questionText"></p>
+          <form method="dialog" class="decisions"><button value="cancel" autofocus>Cancel</button><button value="yes">Confirm</button></form>
+        </div>
+      </dialog>
+    <div id="loading" role="status">Opening CLUELESS…</div>
+      <div id="upgrade" hidden>New version available. Save your work first. <button id="update">Update</button></div>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-link active" data-view="closet">CLOSET</button>
+        <button class="nav-link" data-view="studio">STUDIO</button><button class="nav-link" data-view="outfits">SAVED OUTFITS</button>
+        <button class="nav-link" data-view="wishlist">WISHLIST</button>
+      </nav>
+
+      <section class="view active" id="closetView">
+        <div class="section-heading">
+          <div><h2>My closet <sup id="itemCount">00</sup></h2></div>
+          <button class="primary-button" id="addItemBtn">+ ADD ITEM</button>
+        </div>
+        <div class="row" id="shortcuts" hidden><button id="manual">Create your own outfit</button><button id="generate">Outfit generator</button></div><div class="toolbar">
+          <label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Search your closet…" aria-label="Search closet"></label>
+          <select id="categoryFilter" aria-label="Filter category">
+            <option value="All">All types</option>
+            <option>Tops</option><option>Jackets</option><option>Trousers</option><option>Shoes</option><option>Accessories</option><option>Cologne</option>
+          </select>
+          <select id="sortFilter" aria-label="Sort closet">
+            <option value="newest">Newest</option><option value="az">A–Z</option>
+          </select>
+        </div>
+        <div class="category-strip" id="categoryStrip">
+          <button class="chip active" data-category="All">ALL <span id="allCount">00</span></button>
+          <button class="chip" data-category="Tops">TOPS</button>
+          <button class="chip" data-category="Jackets">JACKETS</button>
+          <button class="chip" data-category="Trousers">TROUSERS</button>
+          <button class="chip" data-category="Shoes">SHOES</button>
+          <button class="chip" data-category="Accessories">ACCESSORIES</button>
+          <button class="chip" data-category="Cologne">COLOGNE</button>
+        </div>
+        <div class="item-grid" id="itemGrid"></div><p id="nothing" role="status" hidden>No matching clothes. <button id="resetFilter">Clear filters</button></p><button id="more" hidden>Show more</button>
+        <div class="empty-state" id="emptyCloset">
+          <div class="empty-symbol">+</div>
+          <h3>No clothing added yet</h3><p>Upload a photo of something you own. You can add its category, colour and details afterwards.</p>
+          <button class="outline-button" id="emptyAddBtn">ADD YOUR FIRST ITEM</button>
+        </div>
+        <div class="below-grid"><span id="visibleCount">0 ITEMS DISPLAYED</span></div>
+      </section>
+
+      <section class="view" id="studioView">
+        <div class="section-heading"><h2>Outfit studio</h2><button id="fresh">New canvas</button></div>
+        <div class="workspace">
+          <aside>
+            <details open id="genPanel"><summary>Outfit generator</summary>
+              <div class="pair">
+                <label>Occasion<select id="occasion"></select></label>
+                <label>Style<select id="stylePref"></select></label>
+                <label>Season<select id="season"><option>Winter</option><option>Spring</option><option>Summer</option><option>Autumn</option></select></label>
+                <label>Layers<select id="layers"><option>Full layers</option><option>Top + jacket</option><option>Single top</option></select></label>
+              </div>
+              <label><input type="checkbox" id="avoid" checked> Avoid recent outfits</label>
+              <label><input type="checkbox" id="forgot"> Prefer rarely worn pieces</label>
+              <button class="primary-button" id="roll">Generate outfit</button>
+              <p id="reason" role="status"></p>
+            </details>
+            <details open><summary>Add pieces</summary><select id="rackCat" aria-label="Browse category"></select><div id="rack"></div></details>
+          </aside>
+          <section>
+            <div class="row"><button id="undo">Undo</button><button id="redo">Redo</button><button id="arrange">Auto arrange</button><label><input type="checkbox" id="snap" checked> Snap</label><label>Backdrop <input type="color" id="ground" value="#edece4"></label></div>
+            <canvas width="960" height="1200" tabindex="0" id="board" aria-label="Drag garments or use arrow keys to move the selected piece"></canvas>
+            <div class="row"><strong id="score"></strong><span id="breakdown"></span></div>
+            <div id="selectedTools">
+              <div class="pair"><label>Size<input type="range" min="8" max="105" id="scale"></label><label>Rotate<input type="range" min="-180" max="180" id="angle"></label></div>
+              <div class="row"><button id="back">Move back</button><button id="front">Move forward</button><button id="drop">Remove</button></div>
+            </div>
+            <div id="parts"></div>
+            <input id="lookName" placeholder="Outfit name" maxlength="65" aria-label="Outfit name">
+            <textarea maxlength="3000" id="memo" placeholder="Styling notes" aria-label="Styling notes"></textarea>
+            <div class="row"><button id="saveLook" class="primary-button">Save outfit</button><button id="draft">Save draft</button><button id="png">Export PNG</button><button id="share">Share</button></div>
+          </section>
+        </div>
+      </section>
+      <section class="view" id="outfitsView">
+        <div class="section-heading">
+          <div><h2>Saved fits <sup id="outfitCount">00</sup></h2></div>
+          <button class="primary-button" id="createOutfitBtn">+ CREATE OUTFIT</button>
+        </div>
+        <p class="section-note">Your favourites stay pinned at the top of your collection.</p>
+        <div class="outfit-grid" id="outfitGrid"></div>
+        <div class="empty-state" id="emptyOutfits"><div class="empty-symbol">✳</div><h3>No saved outfits yet</h3><p>Choose pieces from your closet and save the combination here.</p><button class="outline-button" id="emptyCreateBtn">CREATE AN OUTFIT</button></div>
+      </section>
+
+      <section class="view" id="wishlistView">
+        <div class="section-heading"><div><h2>Wishlist <sup id="wishCount">00</sup></h2></div><button class="primary-button" id="addWishBtn">+ ADD TO WISHLIST</button></div>
+        <div class="wishlist-list" id="wishlistList"></div>
+        <div class="empty-state" id="emptyWishlist"><div class="empty-symbol">☆</div><h3>Your wishlist is empty</h3><p>Save pieces you're considering buying. They won't be added to your actual closet.</p><button class="outline-button" id="emptyWishBtn">ADD A WISHLIST ITEM</button></div>
+      </section>
+    </main>
+
+    <footer class="footer"><span id="storageStatus"></span><nav aria-label="Information"><a href="about.html">Help</a><a href="privacy.html">Privacy</a><a href="cookies.html">Storage</a><a href="terms.html">Terms</a><a href="accessibility.html">Accessibility</a><a href="contact.html">Feedback</a></nav><span>© CLUELESS</span></footer>
+    <dialog class="dialog" id="settings" aria-labelledby="settingsTitle"><div class="dialog-card">
+    <div class="dialog-head"><h2 id="settingsTitle">Settings</h2><button class="close-button" aria-label="Close" data-close="settings">×</button></div>
+    <details open><summary>Preferences</summary>
+    <label><input type="checkbox" id="offline"> Keep app files for offline use</label>
+    <label><input type="checkbox" id="remember"> Remember my theme</label>
+    <label><input type="checkbox" id="buzz"> Vibrate on saves where supported</label>
+    <button id="prefs">Save preferences</button> <button id="install" hidden>Install app</button>
+    <p id="prefNote" role="status"></p><a href="about.html">Installation and shortcuts</a></details>
+    <details open><summary>My data</summary><p id="space"></p>
+    <p>Backups contain photos and notes. Keep them private. Restoring replaces the current collection.</p>
+    <button id="exportData">Export backup</button>
+    <label class="backupPicker"><span class="pixel-upload" aria-hidden="true"></span>Import backup<input type="file" id="restore" accept=".json,application/json" aria-label="Import JSON backup"></label>
+    <div id="versions"></div><p id="dataNote" role="status"></p>
+    <button id="wipe">Erase local closet and history</button></details>
+    <details id="syncPanel" hidden><summary>Private sync</summary>
+    <p>Pair only with your own server. The whole closet, including photos, will sync. Changes sync when this page is open.</p>
+    <label>Pairing key<input id="key" type="password" autocomplete="off"></label>
+    <button id="pair">Pair</button> <button id="syncNow">Sync now</button> <button id="disconnect">Disconnect</button>
+    <p id="syncNote" role="status"></p><div id="conflict" hidden><button id="pull">Use server copy</button> <button id="push">Use this device</button></div>
+    <button id="purge">Delete server copies</button></details>
+    </div></dialog>
+  </div>
+
+  <dialog aria-labelledby="itemTitle" id="itemDialog" class="dialog">
+    <form id="itemForm" class="dialog-card">
+      <div class="dialog-head"><div><h2 id="itemTitle">Add to closet</h2></div><button type="button" class="close-button" aria-label="Close" data-close="itemDialog">×</button></div>
+      <label class="upload-zone" for="itemImage">
+        <input id="itemImage" multiple type="file" accept="image/jpeg,image/png,image/webp" aria-label="Choose photos" aria-describedby="formats">
+        <strong><span class="pixel-upload" aria-hidden="true"></span>Choose photos</strong>
+        <small id="formats">JPG, PNG or WebP · Select one or more</small>
+      </label>
+      <progress id="uploadProgress" hidden aria-label="Photo processing"></progress><div id="queue" hidden><strong id="position"></strong><button type="button" id="skip">Skip photo</button></div><div id="duplicate" role="alert"></div><canvas id="imagePreview" hidden aria-label="Clothing preview"></canvas>
+      <p id="photoStatus" role="status"></p>
+      <div id="cutoutTools" hidden>
+        <label><input type="checkbox" id="removeBg" checked> Remove background</label>
+        <label for="tolerance">Strength <output id="strengthValue">34</output></label>
+        <input id="tolerance" type="range" min="2" max="145" value="34">
+        <button type="button" class="small-action" id="autoColour">Reset cutout</button>
+      </div>
+      <div id="brushes" hidden><details><summary>Crop photo</summary><label>Trim sides equally (%)<input id="trimX" type="range" min="0" max="45" value="0"></label><label>Trim top and bottom (%)<input id="trimY" type="range" min="0" max="45" value="0"></label><button type="button" id="crop">Apply crop</button></details><div class="row"><select id="brush" aria-label="Photo tool"><option>Pick background</option><option>Erase</option><option>Restore</option></select><button type="button" id="unpaint">Undo stroke</button></div><label>Brush size <input type="range" id="radius" min="2" max="60" value="15"></label></div>
+      <div class="form-grid">
+        <label>ITEM NAME<input id="itemName" required maxlength="60" placeholder="e.g. Black relaxed jacket"></label>
+        <label>CATEGORY<select id="itemCategory" required><option value="">SELECT CATEGORY</option><option>Tops</option><option>Jackets</option><option>Trousers</option><option>Shoes</option><option>Accessories</option><option>Cologne</option></select></label>
+        <label id="subcategoryWrap" class="full-width" hidden>SUBCATEGORY<select id="itemSubcategory"><option value="">SELECT SUBCATEGORY</option></select></label>
+        <label>COLOUR <span id="swatch"></span><input id="itemColour" maxlength="60" placeholder="e.g. Black"></label>
+        <label>BRAND<input id="itemBrand" maxlength="80" placeholder="Optional"></label>
+        <label>OCCASION<select id="eventTag"></select></label><label>STYLE<select id="styleTag"></select></label><label id="scentWrap" hidden>SCENT<select id="scent"><option>Any</option><option>Fresh</option><option>Citrus</option><option>Woody</option><option>Spicy</option><option>Sweet</option></select></label><label class="full-width">NOTES<textarea maxlength="3000" id="itemNotes" rows="2" placeholder="Fit, material, details…"></textarea></label>
+      </div>
+      <div class="dialog-actions"><button type="button" class="text-button" data-close="itemDialog">CANCEL</button><button class="primary-button" type="submit">Save item</button></div>
+    </form>
+  </dialog>
+
+  <dialog aria-labelledby="wishTitle" id="wishDialog" class="dialog">
+    <form id="wishForm" class="dialog-card">
+      <div class="dialog-head"><div><h2 id="wishTitle">Add to wishlist</h2></div><button type="button" class="close-button" aria-label="Close" data-close="wishDialog">×</button></div>
+      <label>ITEM NAME<input id="wishName" required maxlength="60" placeholder="What are you looking for?"></label>
+      <div class="form-grid"><label>TYPE<input id="wishType" placeholder="e.g. Shoes"></label><label>ESTIMATED PRICE<input id="wishPrice" placeholder="e.g. £85"></label></div>
+      <label>LINK (OPTIONAL)<input id="wishLink" maxlength="2048" type="url" placeholder="https://…"></label>
+      <div class="dialog-actions"><button type="button" class="text-button" data-close="wishDialog">CANCEL</button><button class="primary-button" type="submit">SAVE TO LIST →</button></div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="js/host.js"></script><script src="js/launch.js"></script>
+  <script src="js/cutout.js"></script>
+  <script src="js/generator.js"></script><script src="js/studio.js"></script><script src="js/check.js"></script><script src="js/storage.js"></script><script src="js/app.js"></script>
+</body>
+</html>
