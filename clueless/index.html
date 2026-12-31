@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#9da483">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="favicon.svg"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -14,8 +14,8 @@
   <meta property="og:image" content="og-image.png"><meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="assets/fonts/clueless-pixel.ttf" as="font" type="font/ttf" crossorigin>
   <title>CLUELESS — Personal archive</title>
-  <link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/studio.css"><link rel="stylesheet" href="css/launch.css"></head>
+  <link rel="stylesheet" href="pin-css/style.css">
+<link rel="stylesheet" href="pin-css/studio.css"><link rel="stylesheet" href="pin-css/launch.css"></head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <noscript>Enable JavaScript to use CLUELESS. <a href="privacy.html">Privacy</a></noscript>
@@ -147,7 +147,7 @@
     <footer class="footer"><span id="storageStatus"></span><nav aria-label="Information"><a href="about.html">Help</a><a href="privacy.html">Privacy</a><a href="cookies.html">Storage</a><a href="terms.html">Terms</a><a href="accessibility.html">Accessibility</a><a href="contact.html">Feedback</a></nav><span>© CLUELESS</span></footer>
     <dialog class="dialog" id="settings" aria-labelledby="settingsTitle"><div class="dialog-card">
     <div class="dialog-head"><h2 id="settingsTitle">Settings</h2><button class="close-button" aria-label="Close" data-close="settings">×</button></div>
-    <details id="transferPanel" open><summary>Transfer by PIN</summary>
+    <details id="transferPanel" open><summary>Device transfer · PIN only</summary>
     <p id="transferIntro"></p>
     <div id="transferActions"><button id="sendPin">Create PIN</button><button id="usePin">Enter PIN</button></div>
     <div id="pinCard" hidden>
@@ -156,9 +156,8 @@
       <button id="cancelPin">Cancel transfer</button>
     </div>
     <form id="receiveForm" hidden>
-      <label id="pickBundle" class="backupPicker">Choose .clueless file<input type="file" id="bundle" accept=".clueless" aria-label="Choose transfer file"></label>
       <label>Transfer PIN<input id="digits" type="text" autocomplete="off" inputmode="numeric" maxlength="16" required></label>
-      <button id="receivePin">Preview transfer</button>
+      <button id="receivePin">Preview transfer</button><button type="button" hidden id="abortReceive">Cancel</button>
     </form>
     <div id="review" hidden>
       <p id="summaryPin"></p>
@@ -228,8 +227,8 @@
     </form>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="js/host.js"></script><script src="js/launch.js"></script>
-  <script src="js/cutout.js"></script>
-  <script src="js/generator.js"></script><script src="js/studio.js"></script><script src="js/check.js"></script><script src="js/transfer.js"></script><script src="js/storage.js"></script><script src="js/app.js"></script>
+  <script src="pin-js/host.js"></script><script src="pin-js/launch.js"></script>
+  <script src="pin-js/cutout.js"></script>
+  <script src="pin-js/generator.js"></script><script src="pin-js/studio.js"></script><script src="pin-js/check.js"></script><script src="pin-js/vendor/peerjs.min.js"></script><script src="pin-js/direct.js"></script><script src="pin-js/transfer.js"></script><script src="pin-js/storage.js"></script><script src="pin-js/app.js"></script>
 </body>
 </html>
