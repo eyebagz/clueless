@@ -8,7 +8,7 @@
     Accessories:["Bags","Jewellery","Watches","Belts","Hats","Sunglasses","Scarves","Wallets","Other"],
     Tops:["T-shirts","Shirts","Hoodies","Jumpers","Other"],
     Jackets:["Denim jackets","Leather jackets","Bomber jackets","Puffer jackets","Windbreakers","Blazers","Coats","Other"],
-    Trousers:["Jeans","Cargos","Joggers","Shorts","Formal trousers","Other"],
+    Trousers:["Jeans","Cargos","Joggers","Shorts","Formal trousers","Chinos","Carpenters","Other"],
     Shoes:["Trainers","Boots","Formal shoes","Sandals","Other"],
     Cologne:["Eau de parfum","Eau de toilette","Eau de cologne","Parfum","Other"]
   };
@@ -92,7 +92,7 @@
         <button class="star" aria-label="Favourite ${escapeHTML(item.name)}" data-star="${item.id}" aria-pressed="${!!item.favorite}">${item.favorite?'★':'☆'}</button><div class="item-image">${imageMarkup(item)}</div>
         <div class="item-info"><h3>${escapeHTML(item.name)}</h3>
           <div class="item-meta">${escapeHTML(item.category)}${item.subcategory?" / "+escapeHTML(item.subcategory):""}${item.colour?" · "+escapeHTML(item.colour):""}</div>
-          <div class="item-actions"><button class="small-action" data-edit="${item.id}">Edit</button><button class="small-action" data-delete-item="${item.id}">DELETE</button></div>
+          <div class="item-actions"><button class="small-action" data-style="${item.id}">Style this item</button><button class="small-action" data-edit="${item.id}">Edit</button><button class="small-action" data-delete-item="${item.id}">DELETE</button></div>
         </div>
       </article>`).join("");
     $("#itemGrid").style.display=items.length?"grid":"none";
@@ -154,7 +154,9 @@
     if(upload.duplicate&&!await ask('This photo matches '+upload.duplicate.name+'. Save another copy?'))return;
     const old=upload.edit,entry={...(old||{id:id(),createdAt:Date.now()}),updatedAt:Date.now(),image:upload.image(),hash:upload.hash};
     for(const key of ['Name','Category','Subcategory','Colour','Brand','Notes'])entry[key.toLowerCase()]=$('#item'+key).value.trim();
-    for(const key of ['eventTag','styleTag','seasonTag','scent'])entry[key]=$('#'+key).value;
+    for(const key of ['fit','material','pattern','thickness','formality','secondary','eventTag','styleTag','seasonTag','scent'])entry[key]=$('#'+key).value;
+    for(const key of ['minTemp','maxTemp'])entry[key]=Q(key).value===''?null:Number(Q(key).value);
+    if(entry.minTemp!=null&&entry.maxTemp!=null&&entry.minTemp>entry.maxTemp){Q('photoStatus').textContent='Minimum temperature exceeds maximum.';return;}
     const n=old?state.items.indexOf(old):state.items.length;
     state.items[n]=entry;const submit=$("#itemForm [type=submit]");submit.disabled=true;
     if(!await persist()){if(old)state.items[n]=old;else state.items.pop();submit.disabled=false;return;}
@@ -164,13 +166,14 @@
   document.addEventListener("click",async e=>{
     const b=e.target.closest("button");if(!b)return;
     const d=b.dataset;
+    if(d.style&&await editor.start()){nav('studio');editor.styleItem(d.style);}
     if(d.edit)showItemDialog(state.items.find(x=>x.id===d.edit));
     if(d.star){const i=state.items.find(x=>x.id===d.star);i.favorite=!i.favorite;persist();renderItems();}
     if(d.open){editor.open(state.outfits.find(x=>x.id===d.open));nav('studio');}
     if(d.worn){
       const o=state.outfits.find(x=>x.id===d.worn);if(o.lastWorn===today())return;
-      o.lastWorn=today();state.history=[signature(o.itemIds),...state.history].slice(0,10);
-      for(const i of state.items)if(o.itemIds.includes(i.id))i.wears=(i.wears||0)+1;
+      o.lastWorn=today();state.history=[signature(o.itemIds),...state.history].slice(0,50);
+      for(const i of state.items)if(o.itemIds.includes(i.id)&&i.lastWorn!==today()){i.wears=(i.wears||0)+1;i.lastWorn=today();}
       persist();renderOutfits();
     }
     if(d.deleteItem&&await ask("Remove this item from your closet and all saved looks?")){

@@ -84,3 +84,20 @@ input[type=checkbox]{accent-color:var(--ink);vertical-align:middle;width:18px;he
 .pixel-upload{display:block;width:22px;flex-shrink:0;position:relative;background:none;border:solid currentColor;border-width:0 3px 3px;height:8px;margin-top:14px}
 .pixel-upload::before{content:"";position:absolute;bottom:2px;left:6px;width:4px;height:17px;background:currentColor}
 .pixel-upload::after{content:"";position:absolute;bottom:15px;left:6px;width:4px;height:4px;background:currentColor;box-shadow:-3px 3px,3px 3px,-6px 6px,6px 6px}
+#optionsGrid:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}
+body #optionsGrid button{min-width:0;padding:4px;font:12px/1.4 var(--mono);white-space:normal}
+#optionsGrid canvas{display:block;width:100%;margin-bottom:5px}
+body #optionsGrid button[aria-pressed=true]{outline:3px double var(--ink);outline-offset:1px;background:var(--paper-light);color:var(--ink)}
+.refine,#ratings{padding:9px;border:2px solid var(--ink);margin:10px 0}
+.refine summary,#ratings summary{cursor:pointer;font:14px var(--mono)}
+.refine p,#conditions,#refNote,#reason,#ratingStatus{font:13px/1.45 system-ui;overflow-wrap:anywhere}
+.workspace .pair label{min-width:0}
+.workspace #temperature{width:100%;font-size:16px;padding:8px;background:var(--paper-light);border:2px solid var(--ink)}
+.workspace .pickRef{background:var(--ink);color:var(--paper-light);padding:12px;text-align:center;font:14px var(--mono);cursor:pointer}
+#roll{width:100%;margin:8px 0}
+@media(max-width:740px){
+ .workspace{grid-template-columns:minmax(0,1fr)}
+ .workspace aside>details{min-width:0}
+ .workspace .pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .workspace .pair select{padding-inline:4px;font-size:14px}
+}
