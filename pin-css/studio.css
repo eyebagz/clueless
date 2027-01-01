@@ -10,7 +10,7 @@ button:not([class]),#studioView button:not(.primary-button),.star{background:var
 button:disabled{opacity:.48;cursor:default}
 button:not(:disabled):hover,body button[aria-pressed=true],.small-action:hover,.primary-button:hover{background:var(--ink)!important;color:var(--paper)!important}
 .topbar-right{gap:10px}.wordmark{font-size:clamp(18px,4.6vw,48px)}
-.main-nav{display:grid;grid-template-columns:repeat(4,1fr)}
+.main-nav{display:grid;grid-template-columns:repeat(3,1fr)}
 .nav-link{white-space:normal;min-width:0}
 .item-image,.outfit-preview,.empty-state,.dialog-card input:not([type=file]),.dialog-card textarea,.dialog-card select,.wish-row,option{background:var(--paper-light)}
 .section-note,.form-hint,.upload-zone small,.wish-row a,.close-button,.text-button,.icon-button,.dialog-card,#brushes,#photoStatus,.item-info,.outfit-details,.wish-row,.dialog-card>label:not(.upload-zone){color:var(--ink)}
@@ -48,8 +48,8 @@ input[type=checkbox]{accent-color:var(--ink);vertical-align:middle;width:18px;he
  #theme{max-width:145px;height:38px;padding:4px;font-size:13px}
  .workspace{grid-template-columns:1fr;gap:0}.workspace aside{display:contents}
  #rack{display:flex;overflow:auto}#rack button{flex:0 0 92px}#rack img{height:62px}
- .main-nav{grid-template-columns:1fr 1fr}.nav-link:nth-child(even){border-right:0}.nav-link:nth-child(-n+2){border-bottom:2px solid var(--ink)}
- .outfit-grid{grid-template-columns:1fr}.outfit-card{display:grid;grid-template-columns:36% 64%}.outfit-details{border:0;border-left:2px solid var(--ink)}
+ .main-nav{grid-template-columns:1fr 1fr 1.55fr}.main-nav .nav-link{padding-inline:3px}
+ .outfit-grid{grid-template-columns:1fr}.outfit-card{display:grid;grid-template-columns:46% 54%}.outfit-details{border:0;border-left:2px solid var(--ink)}
  .outfit-actions button:not([class]){font-size:10px;padding:6px}.section-heading .primary-button{width:100%}
  .dialog-card input,.dialog-card select,.dialog-card textarea{font-size:16px!important;max-width:100%;min-width:0}
  .form-grid label{min-width:0}.dialog-card{max-height:88dvh}

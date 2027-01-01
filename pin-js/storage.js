@@ -91,7 +91,7 @@ function archiveStore(db,state){
         else if(state.serverVersion){locked=true;Q('conflict').hidden=false;say('The server is empty. Choose Use this device to upload your copy.');return;}
       }
       if(choice==='pull'){
-        if(dirty||document.querySelector('#studioView.active')||Q('itemDialog').open||Q('wishDialog').open){say('Finish editing and leave Studio before downloading.');return;}
+        if(dirty||document.querySelector('#studioView.active')||Q('itemDialog').open){say('Finish editing and leave Studio before downloading.');return;}
         const before=revision,r=await api('archive');if(revision!==before||dirty)return;
         if(!r.data){say('No server copy available.');return;}
         await replace({...r.data,serverVersion:r.version,pending:false},true);return;

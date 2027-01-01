@@ -119,7 +119,7 @@ function setupTransfer(state,api,commit){
       const merged=combineClosets(state,data,false);
       const count=(n,word)=>n+' '+word+(n===1?'':'s');
       Q('summaryPin').textContent='Received '+count(data.items.length,'item')+' and '+count(data.outfits.length,'look')+'. Adding will bring in '+count(merged.items.length-state.items.length,'new item')+' and '+count(merged.outfits.length-state.outfits.length,'new look')+'.';
-      note('Adding keeps your local versions of matching IDs. Your wishlist stays on this device. Save unfinished Studio work as a draft before importing.');
+      note('Adding keeps your local versions of matching IDs. Save unfinished Studio work as a draft before importing.');
     });
   };
   Q('discardPin').onclick=()=>{preview=null;show('review',false);show('transferActions',true);note('Nothing imported.');};

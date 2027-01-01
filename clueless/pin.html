@@ -58,7 +58,6 @@
       <nav class="main-nav" aria-label="Main navigation">
         <button class="nav-link active" data-view="closet">CLOSET</button>
         <button class="nav-link" data-view="studio">STUDIO</button><button class="nav-link" data-view="outfits">SAVED OUTFITS</button>
-        <button class="nav-link" data-view="wishlist">WISHLIST</button>
       </nav>
 
       <section class="view active" id="closetView">
@@ -113,8 +112,8 @@
             <details open><summary>Add pieces</summary><select id="rackCat" aria-label="Browse category"></select><div id="rack"></div></details>
           </aside>
           <section>
-            <div class="row"><button id="undo">Undo</button><button id="redo">Redo</button><button id="arrange">Auto arrange</button><label><input type="checkbox" id="snap" checked> Snap</label><label>Backdrop <input type="color" id="ground" value="#edece4"></label></div>
-            <canvas width="960" height="1200" tabindex="0" id="board" aria-label="Drag garments or use arrow keys to move the selected piece"></canvas>
+            <div class="row"><button id="undo">Undo</button><button id="redo">Redo</button><button id="arrange">Auto arrange</button><button id="mirror">Swap sides</button><label><input type="checkbox" id="snap" checked> Snap</label><label>Backdrop <input type="color" id="ground" value="#ffffff"></label></div>
+            <canvas width="960" height="1440" tabindex="0" id="board" aria-label="Drag garments or use arrow keys to move the selected piece"></canvas>
             <div class="row"><strong id="score"></strong><span id="breakdown"></span></div>
             <div id="selectedTools">
               <div class="pair"><label>Size<input type="range" min="8" max="105" id="scale"></label><label>Rotate<input type="range" min="-180" max="180" id="angle"></label></div>
@@ -137,11 +136,6 @@
         <div class="empty-state" id="emptyOutfits"><div class="empty-symbol">✳</div><h3>No saved outfits yet</h3><p>Choose pieces from your closet and save the combination here.</p><button class="outline-button" id="emptyCreateBtn">CREATE AN OUTFIT</button></div>
       </section>
 
-      <section class="view" id="wishlistView">
-        <div class="section-heading"><div><h2>Wishlist <sup id="wishCount">00</sup></h2></div><button class="primary-button" id="addWishBtn">+ ADD TO WISHLIST</button></div>
-        <div class="wishlist-list" id="wishlistList"></div>
-        <div class="empty-state" id="emptyWishlist"><div class="empty-symbol">☆</div><h3>Your wishlist is empty</h3><p>Save pieces you're considering buying. They won't be added to your actual closet.</p><button class="outline-button" id="emptyWishBtn">ADD A WISHLIST ITEM</button></div>
-      </section>
     </main>
 
     <footer class="footer"><span id="storageStatus"></span><nav aria-label="Information"><a href="about.html">Help</a><a href="privacy.html">Privacy</a><a href="cookies.html">Storage</a><a href="terms.html">Terms</a><a href="accessibility.html">Accessibility</a><a href="contact.html">Feedback</a></nav><span>© CLUELESS</span></footer>
@@ -217,15 +211,6 @@
     </form>
   </dialog>
 
-  <dialog aria-labelledby="wishTitle" id="wishDialog" class="dialog">
-    <form id="wishForm" class="dialog-card">
-      <div class="dialog-head"><div><h2 id="wishTitle">Add to wishlist</h2></div><button type="button" class="close-button" aria-label="Close" data-close="wishDialog">×</button></div>
-      <label>ITEM NAME<input id="wishName" required maxlength="60" placeholder="What are you looking for?"></label>
-      <div class="form-grid"><label>TYPE<input id="wishType" placeholder="e.g. Shoes"></label><label>ESTIMATED PRICE<input id="wishPrice" placeholder="e.g. £85"></label></div>
-      <label>LINK (OPTIONAL)<input id="wishLink" maxlength="2048" type="url" placeholder="https://…"></label>
-      <div class="dialog-actions"><button type="button" class="text-button" data-close="wishDialog">CANCEL</button><button class="primary-button" type="submit">SAVE TO LIST →</button></div>
-    </form>
-  </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="pin-js/host.js"></script><script src="pin-js/launch.js"></script>
   <script src="pin-js/cutout.js"></script>

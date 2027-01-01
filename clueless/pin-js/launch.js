@@ -94,7 +94,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.target.matches('input,textarea,select')){e.preventDefault();document.querySelector('[data-view=closet]').click();Q('searchInput').focus();}
 });
 let dirty=false;
-for(const name of ['item','wish']){
+for(const name of ['item']){
  const form=Q(name+'Form'),dialog=Q(name+'Dialog');
  form.addEventListener('input',()=>dirty=true);
  dialog.onclose=()=>dirty=false;

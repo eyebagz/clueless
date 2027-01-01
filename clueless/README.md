@@ -16,7 +16,7 @@ Auto layers uses a single top in summer, full layers in winter and a top plus ja
 
 The generator samples combinations using your tags and clothing keywords. Match scores estimate colour harmony (40%), occasion (35%) and style (25%). Scent suggestions use the selected season and occasion. The generator prioritises changes to tops, trousers, shoes and layers. Avoid recent outfits also rotates frequently suggested pieces and remembers clothing combinations even when accessories or cologne change. It can repeat when options are limited. Use Mark worn today on saved looks to count wear once per outfit per day. Forgotten mode favours low counts.
 
-Drag pieces on the canvas. Select a name beneath it to reach a covered layer. Use the sliders, layer buttons, Snap, Auto arrange and backdrop swatch. Undo and redo cover canvas changes. Save drafts before leaving or refreshing. Open them in Saved outfits to resume. Save outfit completes a draft. Regenerating an existing finished outfit starts a new look.
+New outfits use a white 2:3 flat lay. Auto arrange applies it to an older outfit. Swap sides moves each piece across the canvas without reversing text. Drag pieces on the canvas. Select a name beneath it to reach a covered layer. Use the sliders, layer buttons, Snap, Auto arrange and backdrop swatch. Undo and redo cover canvas changes. Save drafts before leaving or refreshing. Open them in Saved outfits to resume. Save outfit completes a draft. Regenerating an existing finished outfit starts a new look.
 
 PNG export creates a 2400 × 3000 image. Share uses the device share sheet on supporting secure sites and falls back to downloading the image. Only the exported image is shared.
 

@@ -70,7 +70,7 @@
   function imageMarkup(item, cls=""){return item.image ? `<img loading="lazy" decoding="async" class="${cls}" src="${escapeHTML(item.image)}" alt="${escapeHTML(item.name)}">` : `<span class="item-placeholder">✳</span>`;}
 
   function render(){
-    renderItems(); renderOutfits(); renderWishlist();
+    renderItems(); renderOutfits();
     $("#storageStatus").textContent="Saved on this device";
     $("#shortcuts").hidden=state.items.length<5;
   }
@@ -92,7 +92,7 @@
         <button class="star" aria-label="Favourite ${escapeHTML(item.name)}" data-star="${item.id}" aria-pressed="${!!item.favorite}">${item.favorite?'★':'☆'}</button><div class="item-image">${imageMarkup(item)}</div>
         <div class="item-info"><h3>${escapeHTML(item.name)}</h3>
           <div class="item-meta">${escapeHTML(item.category)}${item.subcategory?" / "+escapeHTML(item.subcategory):""}${item.colour?" · "+escapeHTML(item.colour):""}</div>
-          <div class="item-actions"><button class="small-action" data-edit="${item.id}">Edit</button><button class="small-action" data-delete-item="${item.id}">DELETE</button><button class="small-action" data-wish-from="${item.id}">+ WISHLIST</button></div>
+          <div class="item-actions"><button class="small-action" data-edit="${item.id}">Edit</button><button class="small-action" data-delete-item="${item.id}">DELETE</button></div>
         </div>
       </article>`).join("");
     $("#itemGrid").style.display=items.length?"grid":"none";
@@ -105,7 +105,7 @@
     $("#outfitGrid").innerHTML=outfits.map(o=>{
       const pieces=o.itemIds.map(id=>state.items.find(x=>x.id===id)).filter(Boolean);
       return `<article class="outfit-card">
-        <button class="look" aria-label="Open ${escapeHTML(o.name)}" data-open="${o.id}">${o.layout?`<canvas width="480" height="600" data-preview="${o.id}"></canvas>`:'<div class="outfit-preview">'+pieces.map(x=>imageMarkup(x)).join('')+'</div>'}</button>
+        <button class="look" aria-label="Open ${escapeHTML(o.name)}" data-open="${o.id}"><canvas width="480" height="720" data-preview="${o.id}"></canvas></button>
         <div class="outfit-details"><h3>${o.draft?'Draft · ':''}${escapeHTML(o.name)}</h3>
         <p>${pieces.map(i=>escapeHTML(i.name)).join(' · ')}</p>
         <div class="outfit-actions"><button data-open="${o.id}">Open</button>
@@ -116,12 +116,6 @@
     $$('[data-preview]').forEach(c=>editor.preview(c,outfits.find(o=>o.id===c.dataset.preview)).catch(()=>c.replaceWith('Image unavailable')));
   }
   function today(){return new Date().toDateString();}
-  function renderWishlist(){
-    $("#wishCount").textContent=String(state.wishlist.length).padStart(2,"0");
-    $("#emptyWishlist").classList.toggle("show",state.wishlist.length===0);
-    $("#wishlistList").style.display=state.wishlist.length?"grid":"none";
-    $("#wishlistList").innerHTML=state.wishlist.map(w=>`<div class="wish-row"><div><h3>${escapeHTML(w.name)}</h3><p>${escapeHTML(w.type||"WISHLIST ITEM")}${w.price?" · "+escapeHTML(w.price):""}</p>${w.link?`<p><a href="${escapeHTML(w.link)}" target="_blank" rel="noopener noreferrer">OPEN LINK ↗</a></p>`:""}</div><button class="small-action" data-delete-wish="${w.id}">REMOVE</button></div>`).join("");
-  }
   function updateSubcategories(){
     const cat=$("#itemCategory").value, wrap=$("#subcategoryWrap"), select=$("#itemSubcategory");
     const options=subcategories[cat]||[];
@@ -141,8 +135,6 @@
     if(btn!=='generate'&&!await editor.start())return;nav('studio');if(btn==='generate')editor.roll();
   };
   $(".wordmark").onclick=()=>nav('closet');
-  $("#addWishBtn").addEventListener("click",()=>{$("#wishForm").reset();openDialog("wishDialog");});
-  $("#emptyWishBtn").addEventListener("click",()=>{$("#wishForm").reset();openDialog("wishDialog");});
   $$("[data-close]").forEach(b=>b.addEventListener("click",()=>closeDialog(b.dataset.close)));
   $$(".nav-link").forEach(b=>b.addEventListener("click",()=>{
     document.title=b.textContent.trim()+" · CLUELESS";
@@ -169,15 +161,6 @@
     $("#categoryFilter").value="All";$("#searchInput").value="";
     dirty=false;render();upload.next();notify('Item saved');
   };
-  Q("wishName").oninput=()=>Q("wishName").setCustomValidity("");
-  $("#wishForm").addEventListener("submit",async e=>{
-    e.preventDefault();const link=$("#wishLink").value.trim();
-    if(link&&!/^https?:\/\//i.test(link)){notify("Please enter a valid http or https link.");return;}
-    if(!Q('wishName').value.trim()){Q('wishName').setCustomValidity('Enter a name.');Q('wishName').reportValidity();return;}
-    const button=e.target.querySelector('[type=submit]');if(button.disabled)return;button.disabled=true;
-    state.wishlist.push({id:id(),name:$("#wishName").value.trim(),type:$("#wishType").value.trim(),price:$("#wishPrice").value.trim(),link,createdAt:Date.now()});
-    const ok=await persist();button.disabled=false;if(!ok){state.wishlist.pop();return;}dirty=false;render();closeDialog("wishDialog");notify("Added to your wishlist.");
-  });
   document.addEventListener("click",async e=>{
     const b=e.target.closest("button");if(!b)return;
     const d=b.dataset;
@@ -200,8 +183,6 @@
     }
     if(b.dataset.favOutfit){const o=state.outfits.find(x=>x.id===b.dataset.favOutfit);if(o){o.favorite=!o.favorite;persist();render();}}
     if(b.dataset.deleteOutfit&&await ask("Delete this saved outfit?")){state.outfits=state.outfits.filter(x=>x.id!==b.dataset.deleteOutfit);persist();render();notify("Outfit deleted.");}
-    if(b.dataset.deleteWish&&await ask("Remove this wishlist item?")){state.wishlist=state.wishlist.filter(x=>x.id!==b.dataset.deleteWish);persist();render();notify("Wishlist item removed.");}
-    if(b.dataset.wishFrom){const item=state.items.find(x=>x.id===b.dataset.wishFrom);if(item){state.wishlist.push({id:id(),name:item.name,type:item.category,price:"",link:"",createdAt:Date.now()});persist();render();notify("Added to wishlist.");}}
   });
   render();
   document.querySelector('.nav-link.active').setAttribute('aria-current','page');
