@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#9da483">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://api.open-meteo.com; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="favicon.svg"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -104,14 +104,42 @@
                 <label>Season<select id="season"><option>Winter</option><option>Spring</option><option>Summer</option><option>Autumn</option></select></label>
                 <label>Layers<select id="layers"><option value="Auto">Auto · by season</option><option>Full layers</option><option>Top + jacket</option><option>Single top</option></select></label>
               </div>
+              <div class="pair">
+                <label>Bottoms<select id="bottomType"></select></label>
+                <label>Mode<select id="mode"><option>Balanced</option><option>Safe</option><option>Experimental</option></select></label>
+              </div>
+              <details class="refine"><summary>Fit, colours &amp; weather</summary>
+                <div class="pair">
+                  <label>Fit<select id="fitPref"><option>Any</option><option>Relaxed</option><option>Regular</option><option>Slim</option></select></label>
+                  <label>Palette<select id="paletteMode"><option>Any</option><option>Earth tones</option><option>Neutrals</option><option>Monochrome</option><option>One accent</option></select></label>
+                  <label>Temperature °C<input type="number" min="-60" max="60" id="temperature" placeholder="By season"></label>
+                  <label><input type="checkbox" id="rain"> Rain expected</label>
+                </div>
+                <button id="forecast">Use local weather</button>
+                <small id="conditions" role="status"></small>
+                <p>Optional. Sends approximate coordinates to <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> for current conditions and today’s rain forecast.</p>
+                <label class="pickRef">Match photo colours<input hidden type="file" id="inspire" accept="image/*"></label>
+                <p id="refNote">Use a flat lay with the top above the trousers and shoes. Only colours are sampled, on this device.</p>
+                <button hidden id="clearRef">Clear photo colours</button>
+              </details>
               <label><input type="checkbox" id="avoid" checked> Avoid recent clothing combinations</label>
               <label><input type="checkbox" id="forgot"> Prefer rarely worn pieces</label>
-              <button class="primary-button" id="roll">Generate outfit</button>
+              <button class="primary-button" id="roll">Generate looks</button>
               <p id="reason" role="status"></p>
             </details>
             <details open><summary>Add pieces</summary><select id="rackCat" aria-label="Browse category"></select><div id="rack"></div></details>
           </aside>
           <section>
+            <div id="optionsGrid" hidden aria-label="Outfit suggestions"></div>
+            <details id="ratings"><summary>Rate this look</summary>
+              <div class="row"><button data-rate="2">Love it</button><button data-rate="1">Like</button><button data-rate="-2">Dislike</button><button id="wearNow">Wear today</button></div>
+              <label>Reason for dislike<select id="why"><option>Overall</option><option>Colours</option><option>Fit</option><option>Too formal</option><option>Too casual</option><option>Too many layers</option><option>Repetitive</option></select></label>
+              <div class="pair"><select aria-label="First piece" id="pairA"></select><select aria-label="Second piece" id="pairB"></select></div>
+              <button id="blockPair">Never combine</button>
+              <div id="unblock"></div>
+              <p id="ratingStatus" role="status"></p>
+              <button id="resetTaste">Clear ratings</button>
+            </details>
             <div class="row"><button id="undo">Undo</button><button id="redo">Redo</button><button id="arrange">Auto arrange</button><button id="mirror">Swap sides</button><label><input type="checkbox" id="snap" checked> Snap</label><label>Backdrop <input type="color" id="ground" value="#ffffff"></label></div>
             <canvas width="960" height="1440" tabindex="0" id="board" aria-label="Drag garments or use arrow keys to move the selected piece"></canvas>
             <div class="row"><strong id="score"></strong><span id="breakdown"></span></div>
@@ -205,7 +233,7 @@
         <label id="subcategoryWrap" class="full-width" hidden>SUBCATEGORY<select id="itemSubcategory"><option value="">SELECT SUBCATEGORY</option></select></label>
         <label>COLOUR <span id="swatch"></span><input id="itemColour" maxlength="60" placeholder="e.g. Black"></label>
         <label>BRAND<input id="itemBrand" maxlength="80" placeholder="Optional"></label>
-        <label>OCCASION<select id="eventTag"></select></label><label>STYLE<select id="styleTag"></select></label><label>SEASON<select id="seasonTag"><option>Auto</option><option>All seasons</option><option>Spring</option><option>Summer</option><option>Autumn</option><option>Winter</option></select></label><label id="scentWrap" hidden>SCENT<select id="scent"><option>Any</option><option>Fresh</option><option>Citrus</option><option>Woody</option><option>Spicy</option><option>Sweet</option></select></label><label class="full-width">NOTES<textarea maxlength="3000" id="itemNotes" rows="2" placeholder="Fit, material, details…"></textarea></label>
+        <details class="full-width refine"><summary>Styling details</summary><div class="pair"><label>Fit<select id="fit"><option>Auto</option><option>Regular</option><option>Relaxed</option><option>Slim</option></select></label><label>Material<select id="material"><option>Auto</option><option>Denim</option><option>Wool</option><option>Cotton</option><option>Leather</option><option>Linen</option><option>Fleece</option><option>Silk</option><option>Polyester</option></select></label><label>Pattern<select id="pattern"><option>Auto</option><option>Plain</option><option>Graphic</option><option>Striped</option><option>Checked</option><option>Print</option></select></label><label>Thickness<select id="thickness"><option>Auto</option><option>Light</option><option>Medium</option><option>Heavy</option></select></label><label>Formality<select id="formality"><option>Auto</option><option>Sport</option><option>Everyday</option><option>Formal</option></select></label><label>Secondary colour<input id="secondary" maxlength="40"></label><label>Min °C<input id="minTemp" type="number" min="-60" max="60"></label><label>Max °C<input id="maxTemp" type="number" min="-60" max="60"></label></div></details><label>OCCASION<select id="eventTag"></select></label><label>STYLE<select id="styleTag"></select></label><label>SEASON<select id="seasonTag"><option>Auto</option><option>All seasons</option><option>Spring</option><option>Summer</option><option>Autumn</option><option>Winter</option></select></label><label id="scentWrap" hidden>SCENT<select id="scent"><option>Any</option><option>Fresh</option><option>Citrus</option><option>Woody</option><option>Spicy</option><option>Sweet</option></select></label><label class="full-width">NOTES<textarea maxlength="3000" id="itemNotes" rows="2" placeholder="Fit, material, details…"></textarea></label>
       </div>
       <div class="dialog-actions"><button type="button" class="text-button" data-close="itemDialog">CANCEL</button><button class="primary-button" type="submit">Save item</button></div>
     </form>
